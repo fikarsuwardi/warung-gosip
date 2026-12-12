@@ -293,6 +293,7 @@
     }
     h += '<button class="btn ' + (sv ? '' : 'btn-utama ') + 'btn-besar" data-act="mulai">🆕 Mulai Baru</button>';
     h += '<button class="btn btn-besar" data-act="cara">📖 Cara Bermain</button>';
+    h += '<button class="btn btn-besar" data-act="pengaturan">⚙️ Pengaturan</button>';
     h += '</div>';
     if (saveRusak) h += '<p class="peringatan-save">Ada data simpanan lama yang tidak bisa dibaca, jadi tidak bisa dilanjutkan.</p>';
     h += '<div class="info-awal">Ending terbuka: <b>' + terbuka.length + '</b> dari ' + D.URUT_ENDING.length;
@@ -337,6 +338,7 @@
     h += '<button class="tb-menu" data-act="sistem" aria-label="Menu permainan">☰</button>';
     h += '<div class="tb-judul"><span class="tb-nama">Warung Gosip</span><span class="tb-hari">Hari <b>' + S.hari + '</b>/' + D.HARI_MAKS + '</span><span class="tb-fase">' + fase.ikon + ' ' + fase.nama + '</span></div>';
     h += '<div class="tb-simpan" id="tanda-simpan">💾 Tersimpan</div>';
+    h += '<button class="tb-menu" data-act="pengaturan" aria-label="Pengaturan">⚙️</button>';
     h += '</div>';
     h += '<div class="tb-stat">';
     h += stat('uang', '💰', 'Uang', bulat(S.uang), '', S.uang < 0 ? ' minus' : '');
@@ -1028,14 +1030,71 @@
   function modalSistem() {
     bukaModal({
       judul: 'Menu Permainan',
-      isi: '<p class="sub">Hari ' + S.hari + ', ' + D.FASE[S.fase].nama + '. Permainan tersimpan otomatis setiap kali kamu bertindak.</p><p class="catatan-kecil">Setiap kunjungan dihitung untuk statistik kami: jenis perangkat dan perkiraan kota. Alamat IP tidak disimpan.</p>',
+      isi: '<p class="sub">Hari ' + S.hari + ', ' + D.FASE[S.fase].nama + '. Permainan tersimpan otomatis setiap kali kamu bertindak.</p>',
       tombol: [
+        { label: '⚙️ Pengaturan', aksi: function () { modalPengaturan(); } },
         { label: '📖 Cara Bermain', aksi: function () { modalCara(); } },
         { label: '🏠 Simpan dan ke Layar Awal', aksi: function () { tutupModal(); simpan(); S = null; render(); window.scrollTo(0, 0); } },
-        { label: '🆕 Mulai Ulang dari Hari 1', kelas: 'btn-bahaya', aksi: function () { konfirmasiMulaiBaru(); } },
+        { label: '🆕 Mulai Ulang dari Hari 1', kelas: 'btn-bahaya', aksi: function () { pastikanNama(konfirmasiMulaiBaru); } },
         { label: 'Tutup', kelas: 'btn-utama', aksi: tutupModal }
       ]
     });
+  }
+
+  /* ---------- Nama panggilan dan Pengaturan ---------- */
+
+  // Kartu nama panggilan (permintaan pemilik 13 Des 2026, logika di nama.js). Sebelum main ia
+  // wajib: tanpa Batal, Esc dan latar tidak menutupnya, Lanjut aktif mulai 2 karakter. Dari
+  // Pengaturan ia mengubah nama dan bisa dibatalkan. Simpanan permainan tidak disentuh.
+  function modalNama(wajib, selesai) {
+    const N = window.WG_NAMA;
+    const ada = N.muat();
+    let isi = '';
+    if (wajib) isi += '<p>Mau dipanggil apa? Isi nama panggilan untuk mulai main.</p>';
+    isi += '<form class="form-nama" id="form-nama"><input id="input-nama" class="input-nama" type="text" maxlength="' + N.MAKS + '" placeholder="' + N.MIN + ' sampai ' + N.MAKS + ' karakter" aria-label="Nama panggilan" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="' + esc(ada ? ada.name : '') + '"></form>';
+    isi += '<p class="catatan-kecil">Hanya untuk statistik pemain. Hanya developer yang melihatnya, dan bisa diubah di Pengaturan.</p>';
+    const input = function () { return document.getElementById('input-nama'); };
+    const simpanNama = function () {
+      const nama = N.bersihkan(input().value);
+      if (!N.sah(nama)) return;
+      N.simpan(nama);
+      N.sinkron();
+      tutupModal();
+      selesai(true);
+    };
+    const tombol = [];
+    if (!wajib) tombol.push({ label: 'Batal', aksi: function () { tutupModal(); selesai(false); } });
+    tombol.push({ label: wajib ? 'Lanjut' : 'Simpan', kelas: 'btn-utama simpan-nama', aksi: simpanNama });
+    bukaModal({ judul: 'Nama panggilanmu', isi: isi, tombol: tombol, bisaTutup: !wajib });
+    const tombolSimpan = el.modalKotak.querySelector('.simpan-nama');
+    const perbarui = function () { tombolSimpan.disabled = !N.sah(N.bersihkan(input().value)); };
+    input().addEventListener('input', perbarui);
+    document.getElementById('form-nama').addEventListener('submit', function (ev) { ev.preventDefault(); simpanNama(); });
+    perbarui();
+    input().focus({ preventScroll: true });
+  }
+
+  // Menjalankan `lalu` begitu perangkat ini punya nama panggilan: langsung kalau sudah ada, atau
+  // setelah pemain mengisi kartu wajib. Membungkus setiap jalan masuk ke permainan.
+  function pastikanNama(lalu) {
+    if (window.WG_NAMA.muat()) { lalu(); return; }
+    modalNama(true, function (ok) { if (ok) lalu(); });
+  }
+
+  // Pengaturan: nama panggilan, dukungan lewat Ko-fi dan Trakteer (selalu berdua), dan catatan
+  // penyimpanan serta statistik. Bisa dibuka dari layar judul dan saat main.
+  function modalPengaturan() {
+    const ada = window.WG_NAMA.muat();
+    let isi = '<div class="set-baris"><div><b>Nama panggilan</b><span class="nama-kini">' + (ada ? esc(ada.name) : 'Belum diisi') + '</span></div><button class="btn btn-kecil ubah-nama">' + (ada ? 'Ubah' : 'Isi') + '</button></div>';
+    isi += '<div class="set-baris set-dukung"><div><b>Dukung pembuatnya</b><span>Game ini gratis. Kalau suka, kamu bisa dukung pembuatnya lewat Ko-fi atau Trakteer.</span></div><div class="tautan-dukung"><a class="btn btn-kecil" href="' + D.TAUTAN_KOFI + '" target="_blank" rel="noopener">Ko-fi</a><a class="btn btn-kecil" href="' + D.TAUTAN_TRAKTEER + '" target="_blank" rel="noopener">Trakteer</a></div></div>';
+    isi += '<p class="catatan-kecil">Progres permainanmu hanya tersimpan di browser ini.</p>';
+    isi += '<p class="catatan-kecil">Setiap kunjungan dihitung untuk statistik kami: jenis perangkat dan perkiraan kota. Alamat IP tidak disimpan.</p>';
+    isi += '<p class="catatan-kecil">Nama panggilanmu juga ikut tersimpan di statistik ini. Hanya developer yang melihatnya.</p>';
+    bukaModal({ judul: '⚙️ Pengaturan', isi: isi, tombol: [{ label: 'Selesai', kelas: 'btn-utama', aksi: tutupModal }] });
+    const ubah = el.modalKotak.querySelector('.ubah-nama');
+    ubah.setAttribute('data-modal', String(modalAksi.push(function () {
+      modalNama(false, function () { modalPengaturan(); });
+    }) - 1));
   }
 
   function konfirmasiTutup() {
@@ -1058,14 +1117,16 @@
     const a = b.dataset.act;
     const i = b.dataset.i !== undefined ? parseInt(b.dataset.i, 10) : -1;
     switch (a) {
-      case 'mulai': konfirmasiMulaiBaru(); break;
-      case 'lanjut': {
-        const s = saveValid();
-        if (s) { S = s; tab = 'hari'; statSebelum = null; faseSebelum = null; render(); window.scrollTo(0, 0); }
-        else { toast('Tidak bisa melanjutkan', [], 'Simpanan tidak valid.', 'gagal'); render(); }
+      case 'mulai': pastikanNama(konfirmasiMulaiBaru); break;
+      case 'lanjut':
+        pastikanNama(function () {
+          const s = saveValid();
+          if (s) { S = s; tab = 'hari'; statSebelum = null; faseSebelum = null; render(); window.scrollTo(0, 0); }
+          else { toast('Tidak bisa melanjutkan', [], 'Simpanan tidak valid.', 'gagal'); render(); }
+        });
         break;
-      }
       case 'cara': modalCara(); break;
+      case 'pengaturan': modalPengaturan(); break;
       case 'sistem': modalSistem(); break;
       case 'tab':
         tab = b.dataset.tab;
@@ -1097,7 +1158,7 @@
       case 'upgrade': lakukan(E.beliUpgrade(S, b.dataset.id)); break;
       case 'musyawarah-besar': lakukan(E.musyawarahBesar(S)); break;
       case 'tidur': lakukan(E.tidur(S), { teks: 'Lampu kuning warung menyala lagi.' }); break;
-      case 'main-lagi': mulaiBaru(); break;
+      case 'main-lagi': pastikanNama(mulaiBaru); break;
       case 'ke-awal': S = null; render(); window.scrollTo(0, 0); break;
       default: break;
     }

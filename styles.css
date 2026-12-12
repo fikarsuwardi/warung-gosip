@@ -783,6 +783,18 @@ p { margin: 0; }
 .tabel-status { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tabel-status td { padding: 4px 6px; border-bottom: 1px solid var(--garis); }
 
+/* ---------- Pengaturan dan nama panggilan ---------- */
+
+.set-baris { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1.5px dashed var(--garis); }
+.set-baris > div { min-width: 0; }
+.set-baris b { display: block; color: var(--kayu-tua); }
+.set-baris span { display: block; color: var(--teks-2); font-size: 14px; overflow-wrap: anywhere; }
+.set-dukung { flex-wrap: wrap; }
+.tautan-dukung { display: flex; gap: 8px; flex-wrap: wrap; }
+.tautan-dukung .btn { text-decoration: none; }
+.input-nama { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--garis); background: var(--kertas); color: var(--teks); }
+.input-nama:focus { outline: none; border-color: var(--hijau); box-shadow: 0 0 0 3px var(--hijau-muda); }
+
 /* ---------- Toast ---------- */
 
 #toasts {

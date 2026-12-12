@@ -92,5 +92,8 @@
     }).catch(function () { /* catatan ini opsional */ });
   }
 
+  // Dipakai nama.js: nama panggilan dikirim dengan id perangkat yang sama, dari situs yang sama.
+  window.WG_KUNJUNGAN = { idPerangkat: idPerangkat, bolehKirim: bolehKirim };
+
   try { kirim(); } catch (e) { /* catatan ini opsional */ }
 })();

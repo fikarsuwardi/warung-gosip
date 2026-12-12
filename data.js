@@ -10,7 +10,10 @@
 
   D.VERSI = 2;
   // Versi game untuk catatan kunjungan (kunjungan.js). D.VERSI di atas adalah format simpanan.
-  D.VERSI_GAME = '1.1.0';
+  D.VERSI_GAME = '1.2.0';
+  // Tautan donasi di Pengaturan, selalu berdua (aturan pemilik 4 Des 2026: "Selalu dua-duanya").
+  D.TAUTAN_KOFI = 'https://ko-fi.com/freebenchtools/tip/';
+  D.TAUTAN_TRAKTEER = 'https://trakteer.id/fikarsuwardi/tip';
   D.SAVE_KEY = 'warungGosipSaveV2';
   D.ENDING_KEY = 'warungGosipEndingV2';
   D.HARI_MAKS = 14;
