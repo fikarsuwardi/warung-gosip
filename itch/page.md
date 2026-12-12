@@ -1,13 +1,14 @@
 # Halaman itch.io: Warung Gosip
 
 Halaman: https://fikarsuwardi.itch.io/warung-gosip (permintaan pemilik 13 Des 2026), publik sejak 13 Des 2026.
-Sunting di https://itch.io/game/edit/5590176 (akun fikarsuwardi). Zip terpasang: commit 83790dc (teks Listrik
-Padam diperbaiki), upload 21348610, 13 Des 2026. Zip bernama sama langsung menggantikan yang lama;
+Sunting di https://itch.io/game/edit/5590176 (akun fikarsuwardi). Zip terpasang: commit f9c0fcd (1.1.0, dengan
+catatan kunjungan), upload 21349096, 13 Des 2026. Zip bernama sama langsung menggantikan yang lama;
 centang lagi "This file will be played in the browser" lalu Save.
 Isi halaman dalam bahasa Inggris, gratis (No payments), sama dengan empat game lain. Game-nya sendiri
 berbahasa Indonesia.
-Unggahan: zip berisi index.html, styles.css, data.js, engine.js, game.js dari `git archive HEAD`,
+Unggahan: zip dari `git archive HEAD` (berkas game saja, lihat isi zip di bawah),
 jenis HTML, "This file will be played in the browser". Ganti zip ini setiap rilis baru.
+Isi zip: index.html, styles.css, data.js, engine.js, game.js, kunjungan.js.
 Embed: 960 x 680, mobile friendly, tombol fullscreen, scrollbar aktif (halaman game memanjang ke bawah).
 Gambar di folder ini: `cover.jpg` (1260 x 1000, rasio sama dengan 630 x 500 itch) dan
 `screenshot-1.jpg` sampai `screenshot-5.jpg` (1920 x 1080), diambil headless dari build lokal.
@@ -60,4 +61,5 @@ Made by Fikar, Ciptasa Games (Indonesia). More games: https://ciptasa.com/game/
 
 **Privacy**
 
-Your save stays on your device. The game does not collect any data.
+Your save stays on your device. Each visit records the device type and approximate city for the
+developer's statistics; IP addresses are never stored.
