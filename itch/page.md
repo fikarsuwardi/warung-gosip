@@ -1,6 +1,8 @@
 # Halaman itch.io: Warung Gosip
 
-Halaman: https://fikarsuwardi.itch.io/warung-gosip (permintaan pemilik 13 Des 2026). Akun fikarsuwardi.
+Halaman: https://fikarsuwardi.itch.io/warung-gosip (permintaan pemilik 13 Des 2026), publik sejak 13 Des 2026.
+Sunting di https://itch.io/game/edit/5590176 (akun fikarsuwardi). Zip terpasang: commit f16c501 (isi game sama
+dengan 768e256), upload 21348444.
 Isi halaman dalam bahasa Inggris, gratis (No payments), sama dengan empat game lain. Game-nya sendiri
 berbahasa Indonesia.
 Unggahan: zip berisi index.html, styles.css, data.js, engine.js, game.js dari `git archive HEAD`,
