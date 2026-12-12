@@ -224,6 +224,12 @@
     simpan();
     render();
     window.scrollTo(0, 0);
+    jadwalkanLokasi();
+  }
+
+  // Kartu lokasi izin (lokasi.js) muncul 15 detik setelah permainan dimulai, sekali per halaman.
+  function jadwalkanLokasi() {
+    if (window.WG_LOKASI) window.WG_LOKASI.jadwalkan();
   }
 
   /* ---------- Render utama ---------- */
@@ -1087,14 +1093,173 @@
     const ada = window.WG_NAMA.muat();
     let isi = '<div class="set-baris"><div><b>Nama panggilan</b><span class="nama-kini">' + (ada ? esc(ada.name) : 'Belum diisi') + '</span></div><button class="btn btn-kecil ubah-nama">' + (ada ? 'Ubah' : 'Isi') + '</button></div>';
     isi += '<div class="set-baris set-dukung"><div><b>Dukung pembuatnya</b><span>Game ini gratis. Kalau suka, kamu bisa dukung pembuatnya lewat Ko-fi atau Trakteer.</span></div><div class="tautan-dukung"><a class="btn btn-kecil" href="' + D.TAUTAN_KOFI + '" target="_blank" rel="noopener">Ko-fi</a><a class="btn btn-kecil" href="' + D.TAUTAN_TRAKTEER + '" target="_blank" rel="noopener">Trakteer</a></div></div>';
+    if (sudahMain()) {
+      isi += '<div class="set-baris"><div><b>Review</b><span>Bagikan pendapatmu soal game ini. Hanya pembuatnya yang membaca.</span></div><button class="btn btn-kecil buka-review">' + (muatReview() ? 'Ubah review' : 'Tulis review') + '</button></div>';
+    }
     isi += '<p class="catatan-kecil">Progres permainanmu hanya tersimpan di browser ini.</p>';
     isi += '<p class="catatan-kecil">Setiap kunjungan dihitung untuk statistik kami: jenis perangkat dan perkiraan kota. Alamat IP tidak disimpan.</p>';
+    isi += '<p class="catatan-kecil">Kalau kamu menjawab Boleh di kartu lokasi, lokasi kasarmu (sekitar 1 km) juga dihitung.</p>';
     isi += '<p class="catatan-kecil">Nama panggilanmu juga ikut tersimpan di statistik ini. Hanya developer yang melihatnya.</p>';
     bukaModal({ judul: '⚙️ Pengaturan', isi: isi, tombol: [{ label: 'Selesai', kelas: 'btn-utama', aksi: tutupModal }] });
     const ubah = el.modalKotak.querySelector('.ubah-nama');
     ubah.setAttribute('data-modal', String(modalAksi.push(function () {
       modalNama(false, function () { modalPengaturan(); });
     }) - 1));
+    const tombolReview = el.modalKotak.querySelector('.buka-review');
+    if (tombolReview) tombolReview.setAttribute('data-modal', String(modalAksi.push(function () { modalReview(); }) - 1));
+  }
+
+  /* ---------- Review pemain ---------- */
+
+  // Form review (permintaan pemilik 13 Des 2026), meniru The Last Shift (src/review.ts dan
+  // src/ui/review.ts). Hanya dari baris Review di Pengaturan, setelah pernah main; tanpa pop-up dan
+  // tidak di layar ending. Review hanya dibaca pemilik di laporan-game, tidak pernah ditampilkan di
+  // game atau tempat publik. Satu review per perangkat: kirim lagi menggantikan yang lama. Review
+  // terakhir disimpan di `wg:review` untuk mengisi form lagi.
+  const REVIEW_ENDPOINT = 'https://laporan-game.pages.dev/api/review';
+  const KUNCI_REVIEW = 'wg:review';
+  const REVIEW_TEKS_MAKS = 1000;
+  const REVIEW_NAMA_MAKS = 30;
+  const REVIEW_BATAS_MS = 15000;
+  // Isi form yang belum terkirim, disimpan selama halaman ini terbuka.
+  let draftReview = null;
+
+  function sudahMain() {
+    return !!S || !!bacaSave() || endingTerbuka().length > 0;
+  }
+
+  function skorSah(x) { return typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= 10; }
+
+  function muatReview() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KUNCI_REVIEW) || 'null');
+      if (!d || d.v !== 1 || !skorSah(d.score)) return null;
+      return {
+        score: d.score,
+        text: typeof d.text === 'string' ? d.text.slice(0, REVIEW_TEKS_MAKS) : '',
+        name: typeof d.name === 'string' ? d.name.slice(0, REVIEW_NAMA_MAKS) : '',
+        anonymous: d.anonymous === true
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function simpanReview(body) {
+    try {
+      localStorage.setItem(KUNCI_REVIEW, JSON.stringify({ v: 1, score: body.score, text: body.text, name: body.name, anonymous: body.anonymous, sentAt: Date.now() }));
+    } catch (e) { /* tidak merusak apa pun */ }
+  }
+
+  // Mengirim review dan mengembalikan hasilnya: sent, offline, busy (429), atau failed. Tidak pernah
+  // melempar galat; batas waktu 15 detik.
+  function kirimReview(body) {
+    if (navigator.onLine === false) return Promise.resolve('offline');
+    const abort = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = setTimeout(function () { if (abort) abort.abort(); }, REVIEW_BATAS_MS);
+    // Teks JSON sebagai text/plain: permintaan sederhana, tanpa preflight.
+    return fetch(REVIEW_ENDPOINT, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(body),
+      signal: abort ? abort.signal : undefined
+    }).then(function (r) {
+      if (r.status === 204) return 'sent';
+      if (r.status === 429) return 'busy';
+      return 'failed';
+    }).catch(function () { return 'failed'; }).then(function (hasil) { clearTimeout(timer); return hasil; });
+  }
+
+  const PESAN_REVIEW = {
+    perluSkor: 'Pilih skor 1 sampai 10.',
+    offline: 'Kamu sedang offline. Sambungkan internet lalu coba lagi.',
+    busy: 'Lagi banyak review yang masuk. Coba lagi nanti.',
+    failed: 'Review gagal dikirim. Coba lagi nanti.'
+  };
+
+  function modalReview() {
+    const lama = muatReview();
+    const f = draftReview ? Object.assign({}, draftReview) : (lama ? { score: lama.score, text: lama.text, name: lama.name, anonymous: lama.anonymous } : { score: null, text: '', name: '', anonymous: false });
+    let isi = '<form class="form-review" id="form-review">';
+    isi += '<p class="label-review" id="label-skor">Skor (1 sampai 10)</p><div class="skor-review" role="radiogroup" aria-labelledby="label-skor" aria-required="true">';
+    for (let n = 1; n <= 10; n++) {
+      isi += '<label class="skor-pilih"><input type="radio" name="skor-review" value="' + n + '"' + (f.score === n ? ' checked' : '') + '><span>' + n + '</span></label>';
+    }
+    isi += '</div>';
+    isi += '<label class="field-review"><span class="label-review">Review (boleh kosong)</span><textarea class="input-nama teks-review" rows="4" maxlength="' + REVIEW_TEKS_MAKS + '" placeholder="Apa yang kamu suka? Apa yang bisa lebih baik?">' + esc(f.text) + '</textarea></label>';
+    isi += '<label class="field-review"><span class="label-review">Nama</span><input type="text" class="input-nama nama-review" maxlength="' + REVIEW_NAMA_MAKS + '" placeholder="Namamu" autocomplete="off" value="' + esc(f.name) + '"' + (f.anonymous ? ' disabled' : '') + '></label>';
+    isi += '<label class="cek-review"><input type="checkbox" class="anonim-review"' + (f.anonymous ? ' checked' : '') + '><span>Kirim sebagai anonim</span></label>';
+    // Jebakan bot: tersembunyi dari orang dan pembaca layar, diisi bot pengisi form.
+    isi += '<div class="jebakan-review" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>';
+    isi += '<p class="catatan-kecil">Review hanya dibaca pembuat game dan tidak ditampilkan ke publik. Kalau dikirim lagi, review lamamu diganti.</p>';
+    isi += '<p class="pesan-review" role="status" aria-live="polite"></p>';
+    isi += '</form>';
+
+    let mengirim = false;
+    const q = function (sel) { return el.modalKotak.querySelector(sel); };
+    const simpanDraft = function () { draftReview = Object.assign({}, f); };
+    const katakan = function (t) { const p = q('.pesan-review'); if (p) p.textContent = t || ''; };
+    const kirim = function () {
+      if (mengirim) return;
+      if (!skorSah(f.score)) {
+        katakan(PESAN_REVIEW.perluSkor);
+        const r = q('input[name="skor-review"]');
+        if (r) r.focus({ preventScroll: true });
+        return;
+      }
+      const K = window.WG_KUNJUNGAN;
+      const body = {
+        game: 'warung-gosip',
+        device: K ? K.idPerangkat() : '',
+        score: f.score,
+        text: f.text.trim().slice(0, REVIEW_TEKS_MAKS),
+        name: f.anonymous ? '' : f.name.trim().slice(0, REVIEW_NAMA_MAKS),
+        anonymous: f.anonymous,
+        version: D.VERSI_GAME,
+        lang: 'id',
+        website: q('input[name="website"]').value
+      };
+      mengirim = true;
+      const tombolKirim = q('.kirim-review');
+      tombolKirim.disabled = true;
+      katakan('');
+      kirimReview(body).then(function (hasil) {
+        mengirim = false;
+        // Jendela sudah ditutup atau diganti selama mengirim: tersimpan, tanpa pop-up.
+        const masihTerbuka = !el.modal.hidden && q('#form-review');
+        if (hasil !== 'sent') {
+          if (masihTerbuka) { tombolKirim.disabled = false; katakan(PESAN_REVIEW[hasil]); }
+          return;
+        }
+        simpanReview(body);
+        draftReview = null;
+        if (!masihTerbuka) return;
+        bukaModal({
+          judul: 'Review-mu',
+          isi: '<p class="pesan-review" role="status">Terima kasih! Review-mu sudah terkirim.</p>',
+          tombol: [{ label: 'Selesai', kelas: 'btn-utama', aksi: function () { modalPengaturan(); } }]
+        });
+      });
+    };
+
+    bukaModal({
+      judul: 'Review-mu',
+      isi: isi,
+      tombol: [
+        { label: 'Batal', aksi: function () { modalPengaturan(); } },
+        { label: 'Kirim review', kelas: 'btn-utama kirim-review', aksi: kirim }
+      ]
+    });
+    el.modalKotak.querySelectorAll('input[name="skor-review"]').forEach(function (r) {
+      r.addEventListener('change', function () { f.score = parseInt(r.value, 10); simpanDraft(); katakan(''); });
+    });
+    q('.teks-review').addEventListener('input', function (ev) { f.text = ev.target.value; simpanDraft(); });
+    q('.nama-review').addEventListener('input', function (ev) { f.name = ev.target.value; simpanDraft(); });
+    q('.anonim-review').addEventListener('change', function (ev) { f.anonymous = ev.target.checked; q('.nama-review').disabled = f.anonymous; simpanDraft(); });
+    q('#form-review').addEventListener('submit', function (ev) { ev.preventDefault(); });
+    const awal = q('input[name="skor-review"]:checked') || q('input[name="skor-review"]');
+    if (awal) awal.focus({ preventScroll: true });
   }
 
   function konfirmasiTutup() {
@@ -1121,7 +1286,7 @@
       case 'lanjut':
         pastikanNama(function () {
           const s = saveValid();
-          if (s) { S = s; tab = 'hari'; statSebelum = null; faseSebelum = null; render(); window.scrollTo(0, 0); }
+          if (s) { S = s; tab = 'hari'; statSebelum = null; faseSebelum = null; render(); window.scrollTo(0, 0); jadwalkanLokasi(); }
           else { toast('Tidak bisa melanjutkan', [], 'Simpanan tidak valid.', 'gagal'); render(); }
         });
         break;

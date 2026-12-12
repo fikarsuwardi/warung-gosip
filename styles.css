@@ -795,20 +795,64 @@ p { margin: 0; }
 .input-nama { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--garis); background: var(--kertas); color: var(--teks); }
 .input-nama:focus { outline: none; border-color: var(--hijau); box-shadow: 0 0 0 3px var(--hijau-muda); }
 
+/* ---------- Review pemain ---------- */
+
+.form-review { display: grid; gap: 10px; }
+.label-review { font-weight: 700; color: var(--kayu-tua); font-size: 14px; }
+.skor-review { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+@media (min-width: 520px) { .skor-review { grid-template-columns: repeat(10, 1fr); } }
+.skor-pilih { position: relative; }
+.skor-pilih input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.skor-pilih span { display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 10px; font-weight: 800; background: var(--krem-2); box-shadow: inset 0 0 0 1.5px var(--garis); }
+.skor-pilih input:checked + span { background: var(--hijau); color: #fff; box-shadow: none; }
+.skor-pilih input:focus-visible + span { outline: 3px solid var(--kuning); outline-offset: 2px; }
+.field-review { display: grid; gap: 4px; }
+.teks-review { resize: vertical; min-height: 96px; }
+.input-nama:disabled { opacity: 0.5; }
+.cek-review { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.cek-review input { width: 18px; height: 18px; }
+.jebakan-review { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.pesan-review { font-weight: 700; color: var(--bata); min-height: 1em; }
+.pesan-review:empty { display: none; }
+
+/* ---------- Kartu lokasi izin ---------- */
+
+.kartu-lokasi {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 45;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--kertas);
+  color: var(--teks);
+  box-shadow: inset 0 0 0 1.5px var(--garis), 0 10px 26px rgba(78, 50, 32, 0.25);
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  animation: naik 0.2s ease;
+}
+@media (min-width: 960px) { .kartu-lokasi { left: auto; right: 18px; bottom: 18px; width: 380px; } }
+.kartu-lokasi-aksi { display: flex; justify-content: flex-end; gap: 8px; }
+body:has(#layar-game[hidden]) .kartu-lokasi { display: none; }
+
 /* ---------- Toast ---------- */
 
 #toasts {
   position: fixed;
   left: 10px;
   right: 10px;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--lokasi-h, 0px));
   z-index: 60;
   display: grid;
   gap: 8px;
   justify-items: center;
   pointer-events: none;
 }
-@media (min-width: 960px) { #toasts { left: auto; right: 18px; bottom: 18px; justify-items: end; width: 380px; } }
+@media (min-width: 960px) { #toasts { left: auto; right: 18px; bottom: calc(18px + var(--lokasi-h, 0px)); justify-items: end; width: 380px; } }
 .toast {
   pointer-events: auto;
   width: 100%;
