@@ -8,6 +8,8 @@ Buka `index.html` langsung di browser (klik dua kali). Tidak butuh server, inter
 
 Permainan tersimpan otomatis di `localStorage` browser dengan kunci `warungGosipSaveV2`. Ending yang sudah terbuka disimpan di `warungGosipEndingV2`.
 
+Sejak 1.1.0 (13 Des 2026) situs live dan salinan itch.io mengirim satu catatan kunjungan per halaman dibuka ke laporan pribadi pemilik (laporan-game), lewat `kunjungan.js`: id acak perangkat (kunci `wg:device`), versi game, browser, dan layar. Alamat IP tidak disimpan. Dari file lokal tidak ada yang dikirim.
+
 ## Isi
 
 - 4 fase per hari: Pagi (stok, harga, tugas, kejadian), Siang (papan gosip, 4 aksi), Sore (ringkasan), Malam (kejadian, upgrade, simpan).
@@ -22,3 +24,4 @@ Permainan tersimpan otomatis di `localStorage` browser dengan kunci `warungGosip
 - `data.js`: semua isi permainan (kartu, warga, upgrade, kejadian, ending).
 - `engine.js`: logika permainan tanpa DOM, bisa diuji di Node.
 - `game.js`: antarmuka, input, dan simpan otomatis.
+- `kunjungan.js`: catatan kunjungan ke laporan-game (hanya dari situs live dan itch.io).

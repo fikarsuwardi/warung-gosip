@@ -1028,7 +1028,7 @@
   function modalSistem() {
     bukaModal({
       judul: 'Menu Permainan',
-      isi: '<p class="sub">Hari ' + S.hari + ', ' + D.FASE[S.fase].nama + '. Permainan tersimpan otomatis setiap kali kamu bertindak.</p>',
+      isi: '<p class="sub">Hari ' + S.hari + ', ' + D.FASE[S.fase].nama + '. Permainan tersimpan otomatis setiap kali kamu bertindak.</p><p class="catatan-kecil">Setiap kunjungan dihitung untuk statistik kami: jenis perangkat dan perkiraan kota. Alamat IP tidak disimpan.</p>',
       tombol: [
         { label: '📖 Cara Bermain', aksi: function () { modalCara(); } },
         { label: '🏠 Simpan dan ke Layar Awal', aksi: function () { tutupModal(); simpan(); S = null; render(); window.scrollTo(0, 0); } },

@@ -9,6 +9,8 @@
   var D = {};
 
   D.VERSI = 2;
+  // Versi game untuk catatan kunjungan (kunjungan.js). D.VERSI di atas adalah format simpanan.
+  D.VERSI_GAME = '1.1.0';
   D.SAVE_KEY = 'warungGosipSaveV2';
   D.ENDING_KEY = 'warungGosipEndingV2';
   D.HARI_MAKS = 14;
