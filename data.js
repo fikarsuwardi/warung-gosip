@@ -760,7 +760,7 @@
       teks: 'Ada pengumuman pemadaman bergilir sampai sore. Tanpa listrik, air panas untuk kopi dan mie jadi masalah.',
       pilihan: [
         { label: 'Sewa genset tetangga', d: { uang: -20 } },
-        { label: 'Jual gorengan saja', ket: 'Permintaan Kopi, Mie, dan Es Kopi Aren -50% hari ini.', d: {}, hari: { permintaan: { kopi: 0.5, mie: 0.5, aren: 0.5 } } }
+        { label: 'Jual gorengan saja', ket: 'Permintaan semua minuman dan mie -50% hari ini.', d: {}, hari: { permintaan: { kopi: 0.5, mie: 0.5, aren: 0.5 } } }
       ]
     },
     {
